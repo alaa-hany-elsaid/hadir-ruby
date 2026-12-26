@@ -1,6 +1,6 @@
 Gem::Specification.new do |s|
   s.name        = 'hadirchat'
-  s.version     = '0.1.0'
+  s.version     = '0.1.1'
   s.summary     = 'Official Ruby SDK for the Hadir Chat API v1'
   s.description = 'Commerce and messaging for Hadir Chat: signing, safe retries with the same Idempotency-Key, webhook verification.'
   s.authors     = ['Hadir Chat']
