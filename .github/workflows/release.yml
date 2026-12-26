@@ -1,0 +1,24 @@
+# RubyGems trusted publishing (OIDC): no API key anywhere. The (pending) trusted
+# publisher on rubygems.org must name this repo, workflow release.yml, environment "release".
+# The pending publisher expires about 12 hours after it is created: re-create it right before tagging.
+name: release
+on: { push: { tags: ['v*'] } }
+permissions: { contents: write, id-token: write }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with: { ruby-version: '3.3' }
+      - run: ruby -Ilib test/client_test.rb
+      - run: test "v$(ruby -Ilib -e 'require "hadir"; print Hadirchat::VERSION')" = "$GITHUB_REF_NAME"
+      # v2.2.0 is the first version with the `owner` input, needed to push a new gem
+      # through a pending trusted publisher. 259900 is the hadirchat RubyGems account.
+      - uses: rubygems/configure-rubygems-credentials@v2.2.0
+        with:
+          owner: "259900"
+      - run: gem build hadirchat.gemspec && gem push hadirchat-*.gem
+      - run: gh release create "$GITHUB_REF_NAME" --generate-notes
+        env: { GH_TOKEN: '${{ github.token }}' }
