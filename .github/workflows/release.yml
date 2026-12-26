@@ -13,7 +13,7 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with: { ruby-version: '3.3' }
       - run: ruby -Ilib test/client_test.rb
-      - run: test "v$(ruby -Ilib -e 'require "hadir"; print Hadirchat::VERSION')" = "$GITHUB_REF_NAME"
+      - run: test "v$(ruby -Ilib -e 'require "hadirchat"; print Hadirchat::VERSION')" = "$GITHUB_REF_NAME"
       # v2.2.0 is the first version with the `owner` input, needed to push a new gem
       # through a pending trusted publisher. 259900 is the hadirchat RubyGems account.
       - uses: rubygems/configure-rubygems-credentials@v2.2.0
