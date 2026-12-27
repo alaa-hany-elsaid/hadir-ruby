@@ -5,7 +5,7 @@
 require 'uri'
 
 module Hadirchat
-  # The messaging part of the Hadir API v1 (16 endpoints).
+  # The messaging part of the Hadir API v1 (20 endpoints).
   class Messaging
     def initialize(client)
       @client = client
@@ -89,6 +89,26 @@ module Hadirchat
     # Remove a subscription. DELETE /api/v1/hadir/messaging/webhooks/{id}
     def unsubscribe_webhook(id)
       @client.request('DELETE', "/messaging/webhooks/#{URI.encode_www_form_component(id.to_s)}", nil, nil)
+    end
+
+    # The transfer messages the merchant's phones forwarded, newest first (needs «رسائل التحويلات» in the plan). GET /api/v1/hadir/messaging/transfer_messages
+    def list_transfer_messages(state: nil, sender_id: nil, device_id: nil, since: nil, before_id: nil, limit: nil)
+      @client.request('GET', "/messaging/transfer_messages", nil, { 'state' => state, 'sender_id' => sender_id, 'device_id' => device_id, 'since' => since, 'before_id' => before_id, 'limit' => limit })
+    end
+
+    # One transfer message with its text (while kept), each step and the candidate orders. GET /api/v1/hadir/messaging/transfer_messages/{id}
+    def get_transfer_message(id)
+      @client.request('GET', "/messaging/transfer_messages/#{URI.encode_www_form_component(id.to_s)}", nil, nil)
+    end
+
+    # The senders of transfer messages and their trust, newest first. GET /api/v1/hadir/messaging/transfer_senders
+    def list_transfer_senders()
+      @client.request('GET', "/messaging/transfer_senders", nil, nil)
+    end
+
+    # The phones that forward transfer messages and their trust, newest first. GET /api/v1/hadir/messaging/transfer_devices
+    def list_transfer_devices()
+      @client.request('GET', "/messaging/transfer_devices", nil, nil)
     end
   end
 end

@@ -6,7 +6,7 @@ require 'securerandom'
 require 'uri'
 
 module Hadirchat
-  VERSION = '0.1.1'
+  VERSION = '0.2.0'
   BASE_URL = 'https://app.hadir.chat'
 
   # The Hadir API v1 client. Every call is signed; every write carries an

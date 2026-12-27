@@ -38,8 +38,8 @@ module Hadirchat
     Conversation = Struct.new(:id, :inbox_id, :channel, :status, :contact_id, :assignee_id, :team_id, :labels, :created_at, :last_activity_at, keyword_init: true) do
       def self.from_h(h) = new(id: h['id'], inbox_id: h['inbox_id'], channel: h['channel'], status: h['status'], contact_id: h['contact_id'], assignee_id: h['assignee_id'], team_id: h['team_id'], labels: h['labels'], created_at: h['created_at'], last_activity_at: h['last_activity_at'])
     end
-    Message = Struct.new(:id, :conversation_id, :type, :status, :created_at, keyword_init: true) do
-      def self.from_h(h) = new(id: h['id'], conversation_id: h['conversation_id'], type: h['type'], status: h['status'], created_at: h['created_at'])
+    Message = Struct.new(:id, :conversation_id, :type, :status, :created_at, :channel_used, :fallback_reason, keyword_init: true) do
+      def self.from_h(h) = new(id: h['id'], conversation_id: h['conversation_id'], type: h['type'], status: h['status'], created_at: h['created_at'], channel_used: h['channel_used'], fallback_reason: h['fallback_reason'])
     end
     Deal = Struct.new(:id, :title, :status, :pipeline_id, :stage_id, :value_minor, :currency, :contact_id, :owner_id, :created_at, keyword_init: true) do
       def self.from_h(h) = new(id: h['id'], title: h['title'], status: h['status'], pipeline_id: h['pipeline_id'], stage_id: h['stage_id'], value_minor: h['value_minor'], currency: h['currency'], contact_id: h['contact_id'], owner_id: h['owner_id'], created_at: h['created_at'])
@@ -55,6 +55,15 @@ module Hadirchat
     end
     EventEnvelope = Struct.new(:event, :api_version, :id, :occurred_at, :account, :store, keyword_init: true) do
       def self.from_h(h) = new(event: h['event'], api_version: h['api_version'], id: h['id'], occurred_at: h['occurred_at'], account: h['account'], store: h['store'])
+    end
+    TransferMessage = Struct.new(:id, :received_at, :sender, :sender_name, :merchant_phone, :state, :direction, :sender_id, :sender_trust, :sender_kind, :device_id, :device_name, :device_trust, :amount, :currency, :paid_at, :reference, :counterparty, :via, :fields_source, :signals, :candidates_count, :payment_receipt_id, :order_reference, :conversation_id, :confirmed_by, :confirmed_at, :duplicate_of_id, :text_kept, keyword_init: true) do
+      def self.from_h(h) = new(id: h['id'], received_at: h['received_at'], sender: h['sender'], sender_name: h['sender_name'], merchant_phone: h['merchant_phone'], state: h['state'], direction: h['direction'], sender_id: h['sender_id'], sender_trust: h['sender_trust'], sender_kind: h['sender_kind'], device_id: h['device_id'], device_name: h['device_name'], device_trust: h['device_trust'], amount: h['amount'], currency: h['currency'], paid_at: h['paid_at'], reference: h['reference'], counterparty: h['counterparty'], via: h['via'], fields_source: h['fields_source'], signals: h['signals'], candidates_count: h['candidates_count'], payment_receipt_id: h['payment_receipt_id'], order_reference: h['order_reference'], conversation_id: h['conversation_id'], confirmed_by: h['confirmed_by'], confirmed_at: h['confirmed_at'], duplicate_of_id: h['duplicate_of_id'], text_kept: h['text_kept'])
+    end
+    TransferSender = Struct.new(:id, :sender, :name, :kind, :trust, :messages_count, :first_seen_at, :last_seen_at, :trust_changed_at, :trust_changed_by, :method, keyword_init: true) do
+      def self.from_h(h) = new(id: h['id'], sender: h['sender'], name: h['name'], kind: h['kind'], trust: h['trust'], messages_count: h['messages_count'], first_seen_at: h['first_seen_at'], last_seen_at: h['last_seen_at'], trust_changed_at: h['trust_changed_at'], trust_changed_by: h['trust_changed_by'], method: h['method'])
+    end
+    TransferDevice = Struct.new(:id, :device_key, :name, :trust, :messages_count, :first_seen_at, :last_seen_at, :trust_changed_at, :trust_changed_by, keyword_init: true) do
+      def self.from_h(h) = new(id: h['id'], device_key: h['device_key'], name: h['name'], trust: h['trust'], messages_count: h['messages_count'], first_seen_at: h['first_seen_at'], last_seen_at: h['last_seen_at'], trust_changed_at: h['trust_changed_at'], trust_changed_by: h['trust_changed_by'])
     end
   end
 end
