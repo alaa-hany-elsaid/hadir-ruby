@@ -12,7 +12,7 @@ module Hadirchat
     end
 
     # Check the key, the store and the clock. POST /api/v1/hadir/commerce/ping
-    def commerce_ping(body, idempotency_key: nil)
+    def commerce_ping(idempotency_key: nil, body: nil)
       @client.request('POST', "/commerce/ping", body, nil, idempotency_key)
     end
 

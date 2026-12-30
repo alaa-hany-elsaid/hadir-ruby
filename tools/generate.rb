@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+# Operations that had no body at this SDK's first release and later gained an OPTIONAL one: the body goes last, as an optional argument, so every call written before still works. Never shrink this list.
+GAINED_OPTIONAL_BODY = %w[commercePing].freeze
+
 # Generates lib/hadirchat/commerce.rb, messaging.rb and models.rb from spec/hadir-v1.openapi.json (api-v1).
 # Run `ruby tools/generate.rb`; never edit the output by hand.
 require 'json'
@@ -40,11 +43,13 @@ groups.each do |tag, ops|
     params = path.scan(/\{(\w+)\}/).flatten
     args = params.map { |p| snake(p) }
     has_body = op.key?('requestBody')
-    args << 'body' if has_body
+    late_body = has_body && GAINED_OPTIONAL_BODY.include?(op['operationId'])
+    args << 'body' if has_body && !late_body
     query = (op['parameters'] || []).map { |p| resolve(p) }.select { |p| p['in'] == 'query' }
     args += query.map { |q| "#{snake(q['name'])}: nil" }
     write = %w[POST PUT PATCH].include?(method)
     args << 'idempotency_key: nil' if write
+    args << 'body: nil' if late_body
     path_expr = '"' + path.gsub(/\{(\w+)\}/) { "\#{URI.encode_www_form_component(#{snake(Regexp.last_match(1))}.to_s)}" } + '"'
     qhash = query.empty? ? 'nil' : '{ ' + query.map { |q| "'#{q['name']}' => #{snake(q['name'])}" }.join(', ') + ' }'
     call = "@client.request('#{method}', #{path_expr}, #{has_body ? 'body' : 'nil'}, #{qhash}#{write ? ', idempotency_key' : ''})"
