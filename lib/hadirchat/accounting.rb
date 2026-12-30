@@ -57,8 +57,8 @@ module Hadirchat
     end
 
     # The connection's events (invoice.*, payment.*), oldest first, in the webhook shape. GET /api/v1/hadir/accounting/connections/{connection_id}/events
-    def list_accounting_events(connection_id, after: nil, limit: nil)
-      @client.request('GET', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s).gsub('+', '%20')}/events", nil, { 'after' => after, 'limit' => limit })
+    def list_accounting_events(connection_id, after: nil, limit: nil, latest: nil)
+      @client.request('GET', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s).gsub('+', '%20')}/events", nil, { 'after' => after, 'limit' => limit, 'latest' => latest })
     end
   end
 end

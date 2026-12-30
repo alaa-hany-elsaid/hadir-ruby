@@ -89,6 +89,9 @@ module Hadirchat
     AccountingCreditNote = Struct.new(:id, :number, :invoice_id, :status, :customer_id, :total, :issued_on, keyword_init: true) do
       def self.from_h(h) = new(id: h['id'], number: h['number'], invoice_id: h['invoice_id'], status: h['status'], customer_id: h['customer_id'], total: h['total'], issued_on: h['issued_on'])
     end
+    AccountingInvoiceAfterPayment = Struct.new(:id, :status, :amount_due, keyword_init: true) do
+      def self.from_h(h) = new(id: h['id'], status: h['status'], amount_due: h['amount_due'])
+    end
     AccountingPaymentRecorded = Struct.new(:id, :number, :duplicate, keyword_init: true) do
       def self.from_h(h) = new(id: h['id'], number: h['number'], duplicate: h['duplicate'])
     end
