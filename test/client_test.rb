@@ -50,6 +50,16 @@ class ClientTest < Minitest::Test
     assert_equal false, answer['payment']['duplicate']
   end
 
+  def test_path_ids_encode_a_space_as_percent_20
+    # ERPNext names often have spaces (and a naming series' "/"): %20 and %2F in the path, never "+".
+    t = FakeTransport.new([[200, {}, '{"invoice":{}}'], [200, {}, '{"balance":{}}']])
+    c = Hadirchat::Client.new('k', 's', transport: t)
+    c.accounting.get_accounting_invoice(7, 'SINV/2026/0001')
+    c.accounting.get_accounting_balance(7, 'Ali Co+1')
+    assert_includes t.calls[0][1], '/invoices/SINV%2F2026%2F0001'
+    assert_includes t.calls[1][1], '/customers/Ali%20Co%2B1/balance'
+  end
+
   def test_accounting_customer_search_sends_one_filter
     t = FakeTransport.new([[200, {}, '{"customers":[]}']])
     Hadirchat::Client.new('k', 's', transport: t).accounting.find_accounting_customers(7, phone: '+966500000009')
