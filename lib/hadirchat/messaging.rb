@@ -33,22 +33,22 @@ module Hadirchat
 
     # Update a contact. PATCH /api/v1/hadir/messaging/contacts/{id}
     def update_contact(id, body, idempotency_key: nil)
-      @client.request('PATCH', "/messaging/contacts/#{URI.encode_www_form_component(id.to_s)}", body, nil, idempotency_key)
+      @client.request('PATCH', "/messaging/contacts/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}", body, nil, idempotency_key)
     end
 
     # Add or remove labels (labels must exist in the workspace). POST /api/v1/hadir/messaging/conversations/{id}/labels
     def conversation_labels(id, body, idempotency_key: nil)
-      @client.request('POST', "/messaging/conversations/#{URI.encode_www_form_component(id.to_s)}/labels", body, nil, idempotency_key)
+      @client.request('POST', "/messaging/conversations/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}/labels", body, nil, idempotency_key)
     end
 
     # Add a private note to a conversation (seen by the team only, never sent to the customer; since 1.4.0). POST /api/v1/hadir/messaging/conversations/{id}/notes
     def add_private_note(id, body, idempotency_key: nil)
-      @client.request('POST', "/messaging/conversations/#{URI.encode_www_form_component(id.to_s)}/notes", body, nil, idempotency_key)
+      @client.request('POST', "/messaging/conversations/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}/notes", body, nil, idempotency_key)
     end
 
     # Assign to an agent of the inbox and/or a team (null unassigns). POST /api/v1/hadir/messaging/conversations/{id}/assignment
     def assign_conversation(id, body, idempotency_key: nil)
-      @client.request('POST', "/messaging/conversations/#{URI.encode_www_form_component(id.to_s)}/assignment", body, nil, idempotency_key)
+      @client.request('POST', "/messaging/conversations/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}/assignment", body, nil, idempotency_key)
     end
 
     # Create a deal. POST /api/v1/hadir/messaging/deals
@@ -98,7 +98,7 @@ module Hadirchat
 
     # Remove a subscription. DELETE /api/v1/hadir/messaging/webhooks/{id}
     def unsubscribe_webhook(id)
-      @client.request('DELETE', "/messaging/webhooks/#{URI.encode_www_form_component(id.to_s)}", nil, nil)
+      @client.request('DELETE', "/messaging/webhooks/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}", nil, nil)
     end
 
     # (since 1.3.0) The latest events of one type, newest first, for polling triggers. GET /api/v1/hadir/messaging/events/recent
@@ -113,7 +113,7 @@ module Hadirchat
 
     # One transfer message with its text (while kept), each step and the candidate orders. GET /api/v1/hadir/messaging/transfer_messages/{id}
     def get_transfer_message(id)
-      @client.request('GET', "/messaging/transfer_messages/#{URI.encode_www_form_component(id.to_s)}", nil, nil)
+      @client.request('GET', "/messaging/transfer_messages/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}", nil, nil)
     end
 
     # The senders of transfer messages and their trust, newest first. GET /api/v1/hadir/messaging/transfer_senders

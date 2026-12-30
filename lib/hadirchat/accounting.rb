@@ -23,42 +23,42 @@ module Hadirchat
 
     # Find a customer by exactly one of phone, email or the system's own id (never a list of everyone). GET /api/v1/hadir/accounting/connections/{connection_id}/customers
     def find_accounting_customers(connection_id, phone: nil, email: nil, external_id: nil)
-      @client.request('GET', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s)}/customers", nil, { 'phone' => phone, 'email' => email, 'external_id' => external_id })
+      @client.request('GET', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s).gsub('+', '%20')}/customers", nil, { 'phone' => phone, 'email' => email, 'external_id' => external_id })
     end
 
     # What the customer owes, per currency (never added up across currencies). GET /api/v1/hadir/accounting/connections/{connection_id}/customers/{id}/balance
     def get_accounting_balance(connection_id, id)
-      @client.request('GET', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s)}/customers/#{URI.encode_www_form_component(id.to_s)}/balance", nil, nil)
+      @client.request('GET', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s).gsub('+', '%20')}/customers/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}/balance", nil, nil)
     end
 
     # The customer's invoices, newest first, 50 a page. GET /api/v1/hadir/accounting/connections/{connection_id}/customers/{id}/invoices
     def list_accounting_customer_invoices(connection_id, id, status: nil, since: nil, page: nil)
-      @client.request('GET', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s)}/customers/#{URI.encode_www_form_component(id.to_s)}/invoices", nil, { 'status' => status, 'since' => since, 'page' => page })
+      @client.request('GET', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s).gsub('+', '%20')}/customers/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}/invoices", nil, { 'status' => status, 'since' => since, 'page' => page })
     end
 
     # The customer's payments. GET /api/v1/hadir/accounting/connections/{connection_id}/customers/{id}/payments
     def list_accounting_customer_payments(connection_id, id, since: nil)
-      @client.request('GET', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s)}/customers/#{URI.encode_www_form_component(id.to_s)}/payments", nil, { 'since' => since })
+      @client.request('GET', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s).gsub('+', '%20')}/customers/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}/payments", nil, { 'since' => since })
     end
 
     # One invoice, with its lines. GET /api/v1/hadir/accounting/connections/{connection_id}/invoices/{id}
     def get_accounting_invoice(connection_id, id)
-      @client.request('GET', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s)}/invoices/#{URI.encode_www_form_component(id.to_s)}", nil, nil)
+      @client.request('GET', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s).gsub('+', '%20')}/invoices/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}", nil, nil)
     end
 
     # Record a payment against the invoice (Odoo and ERPNext only; write_not_supported for the other three). POST /api/v1/hadir/accounting/connections/{connection_id}/invoices/{id}/payments
     def record_accounting_payment(connection_id, id, body, idempotency_key: nil)
-      @client.request('POST', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s)}/invoices/#{URI.encode_www_form_component(id.to_s)}/payments", body, nil, idempotency_key)
+      @client.request('POST', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s).gsub('+', '%20')}/invoices/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}/payments", body, nil, idempotency_key)
     end
 
     # Documents changed since a time, oldest change first (capability changes: Odoo and ERPNext). GET /api/v1/hadir/accounting/connections/{connection_id}/changes/{kind}
     def list_accounting_changes(connection_id, kind, since: nil, offset: nil, limit: nil)
-      @client.request('GET', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s)}/changes/#{URI.encode_www_form_component(kind.to_s)}", nil, { 'since' => since, 'offset' => offset, 'limit' => limit })
+      @client.request('GET', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s).gsub('+', '%20')}/changes/#{URI.encode_www_form_component(kind.to_s).gsub('+', '%20')}", nil, { 'since' => since, 'offset' => offset, 'limit' => limit })
     end
 
     # The connection's events (invoice.*, payment.*), oldest first, in the webhook shape. GET /api/v1/hadir/accounting/connections/{connection_id}/events
     def list_accounting_events(connection_id, after: nil, limit: nil)
-      @client.request('GET', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s)}/events", nil, { 'after' => after, 'limit' => limit })
+      @client.request('GET', "/accounting/connections/#{URI.encode_www_form_component(connection_id.to_s).gsub('+', '%20')}/events", nil, { 'after' => after, 'limit' => limit })
     end
   end
 end

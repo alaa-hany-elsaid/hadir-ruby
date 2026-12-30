@@ -50,7 +50,7 @@ groups.each do |tag, ops|
     write = %w[POST PUT PATCH].include?(method)
     args << 'idempotency_key: nil' if write
     args << 'body: nil' if late_body
-    path_expr = '"' + path.gsub(/\{(\w+)\}/) { "\#{URI.encode_www_form_component(#{snake(Regexp.last_match(1))}.to_s)}" } + '"'
+    path_expr = '"' + path.gsub(/\{(\w+)\}/) { "\#{URI.encode_www_form_component(#{snake(Regexp.last_match(1))}.to_s).gsub('+', '%20')}" } + '"'
     qhash = query.empty? ? 'nil' : '{ ' + query.map { |q| "'#{q['name']}' => #{snake(q['name'])}" }.join(', ') + ' }'
     call = "@client.request('#{method}', #{path_expr}, #{has_body ? 'body' : 'nil'}, #{qhash}#{write ? ', idempotency_key' : ''})"
     "    # #{op['summary'] || op['operationId']}. #{method} /api/v1/hadir#{path}\n    def #{snake(op['operationId'])}(#{args.join(', ')})\n      #{call}\n    end\n"

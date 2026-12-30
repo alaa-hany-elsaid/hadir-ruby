@@ -23,42 +23,42 @@ module Hadirchat
 
     # An order as Hadir keeps it. GET /api/v1/hadir/commerce/orders/{id}
     def get_order(id)
-      @client.request('GET', "/commerce/orders/#{URI.encode_www_form_component(id.to_s)}", nil, nil)
+      @client.request('GET', "/commerce/orders/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}", nil, nil)
     end
 
     # Create or update an order. PUT /api/v1/hadir/commerce/orders/{id}
     def put_order(id, body, idempotency_key: nil)
-      @client.request('PUT', "/commerce/orders/#{URI.encode_www_form_component(id.to_s)}", body, nil, idempotency_key)
+      @client.request('PUT', "/commerce/orders/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}", body, nil, idempotency_key)
     end
 
     # Change only the status of an order already sent. POST /api/v1/hadir/commerce/orders/{id}/status
     def set_order_status(id, body, idempotency_key: nil)
-      @client.request('POST', "/commerce/orders/#{URI.encode_www_form_component(id.to_s)}/status", body, nil, idempotency_key)
+      @client.request('POST', "/commerce/orders/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}/status", body, nil, idempotency_key)
     end
 
     # A cart as Hadir keeps it. GET /api/v1/hadir/commerce/carts/{id}
     def get_cart(id)
-      @client.request('GET', "/commerce/carts/#{URI.encode_www_form_component(id.to_s)}", nil, nil)
+      @client.request('GET', "/commerce/carts/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}", nil, nil)
     end
 
     # An abandoned cart. PUT /api/v1/hadir/commerce/carts/{id}
     def put_cart(id, body, idempotency_key: nil)
-      @client.request('PUT', "/commerce/carts/#{URI.encode_www_form_component(id.to_s)}", body, nil, idempotency_key)
+      @client.request('PUT', "/commerce/carts/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}", body, nil, idempotency_key)
     end
 
     # The customer bought the cart; pending reminders are cancelled. POST /api/v1/hadir/commerce/carts/{id}/recovered
     def cart_recovered(id, body, idempotency_key: nil)
-      @client.request('POST', "/commerce/carts/#{URI.encode_www_form_component(id.to_s)}/recovered", body, nil, idempotency_key)
+      @client.request('POST', "/commerce/carts/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}/recovered", body, nil, idempotency_key)
     end
 
     # A customer, as a Hadir contact. PUT /api/v1/hadir/commerce/customers/{id}
     def put_customer(id, body, idempotency_key: nil)
-      @client.request('PUT', "/commerce/customers/#{URI.encode_www_form_component(id.to_s)}", body, nil, idempotency_key)
+      @client.request('PUT', "/commerce/customers/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}", body, nil, idempotency_key)
     end
 
     # A product, for «حاضر AI» answers and back-in-stock reminders. PUT /api/v1/hadir/commerce/products/{id}
     def put_product(id, body, idempotency_key: nil)
-      @client.request('PUT', "/commerce/products/#{URI.encode_www_form_component(id.to_s)}", body, nil, idempotency_key)
+      @client.request('PUT', "/commerce/products/#{URI.encode_www_form_component(id.to_s).gsub('+', '%20')}", body, nil, idempotency_key)
     end
 
     # Up to 100 writes in one request. POST /api/v1/hadir/commerce/batch
