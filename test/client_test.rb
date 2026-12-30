@@ -37,6 +37,26 @@ class ClientTest < Minitest::Test
     assert_equal 'confirmed', Hadirchat::Models::Order.from_h(answer['order']).status
   end
 
+  def test_accounting_payment_signed_under_accounting_with_callers_key
+    t = FakeTransport.new([[201, {}, '{"payment":{"id":"PBNK1/2026/00004","duplicate":false}}']])
+    answer = Hadirchat::Client.new('hdr_test_key', 'test-secret', transport: t).accounting.record_accounting_payment(
+      7, 'INV/2026/00013', { amount_minor: 35000, currency: 'SAR', reference: 'FT1' }, idempotency_key: 'bank-FT1'
+    )
+    _, url, headers, body = t.calls[0]
+    path = '/api/v1/hadir/accounting/connections/7/invoices/INV%2F2026%2F00013/payments'
+    assert url.end_with?(path)
+    assert_equal 'bank-FT1', headers['Idempotency-Key']
+    assert_equal hm('test-secret', "#{headers['X-Hadir-Timestamp']}.POST.#{path}.#{body}"), headers['X-Hadir-Signature']
+    assert_equal false, answer['payment']['duplicate']
+  end
+
+  def test_accounting_customer_search_sends_one_filter
+    t = FakeTransport.new([[200, {}, '{"customers":[]}']])
+    Hadirchat::Client.new('k', 's', transport: t).accounting.find_accounting_customers(7, phone: '+966500000009')
+    assert_includes t.calls[0][1], '?phone=%2B966500000009'
+    refute_includes t.calls[0][1], 'email'
+  end
+
   def test_query_signed_and_reads_have_no_key
     t = FakeTransport.new([[200, {}, '{"events":[]}']])
     Hadirchat::Client.new('k', 'test-secret', transport: t).commerce.commerce_events(limit: 10)
