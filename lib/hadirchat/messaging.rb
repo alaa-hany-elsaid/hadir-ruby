@@ -5,7 +5,7 @@
 require 'uri'
 
 module Hadirchat
-  # The messaging part of the Hadir API v1 (16 endpoints).
+  # The messaging part of the Hadir API v1 (23 endpoints).
   class Messaging
     def initialize(client)
       @client = client
@@ -21,7 +21,12 @@ module Hadirchat
       @client.request('POST', "/messaging/messages", body, nil, idempotency_key)
     end
 
-    # Create a contact, or update the one with the same phone, email or identifier. POST /api/v1/hadir/messaging/contacts
+    # (since 1.3.0) Find contacts by exact phone and/or email. GET /api/v1/hadir/messaging/contacts
+    def find_contacts(phone: nil, email: nil)
+      @client.request('GET', "/messaging/contacts", nil, { 'phone' => phone, 'email' => email })
+    end
+
+    # Create a contact, or complete the one with the same phone, email or identifier. POST /api/v1/hadir/messaging/contacts
     def upsert_contact(body, idempotency_key: nil)
       @client.request('POST', "/messaging/contacts", body, nil, idempotency_key)
     end
@@ -34,6 +39,11 @@ module Hadirchat
     # Add or remove labels (labels must exist in the workspace). POST /api/v1/hadir/messaging/conversations/{id}/labels
     def conversation_labels(id, body, idempotency_key: nil)
       @client.request('POST', "/messaging/conversations/#{URI.encode_www_form_component(id.to_s)}/labels", body, nil, idempotency_key)
+    end
+
+    # Add a private note to a conversation (seen by the team only, never sent to the customer; since 1.4.0). POST /api/v1/hadir/messaging/conversations/{id}/notes
+    def add_private_note(id, body, idempotency_key: nil)
+      @client.request('POST', "/messaging/conversations/#{URI.encode_www_form_component(id.to_s)}/notes", body, nil, idempotency_key)
     end
 
     # Assign to an agent of the inbox and/or a team (null unassigns). POST /api/v1/hadir/messaging/conversations/{id}/assignment
@@ -89,6 +99,31 @@ module Hadirchat
     # Remove a subscription. DELETE /api/v1/hadir/messaging/webhooks/{id}
     def unsubscribe_webhook(id)
       @client.request('DELETE', "/messaging/webhooks/#{URI.encode_www_form_component(id.to_s)}", nil, nil)
+    end
+
+    # (since 1.3.0) The latest events of one type, newest first, for polling triggers. GET /api/v1/hadir/messaging/events/recent
+    def recent_events(event: nil, limit: nil)
+      @client.request('GET', "/messaging/events/recent", nil, { 'event' => event, 'limit' => limit })
+    end
+
+    # The transfer messages the merchant's phones forwarded, newest first (needs «رسائل التحويلات» in the plan). GET /api/v1/hadir/messaging/transfer_messages
+    def list_transfer_messages(state: nil, sender_id: nil, device_id: nil, since: nil, before_id: nil, limit: nil)
+      @client.request('GET', "/messaging/transfer_messages", nil, { 'state' => state, 'sender_id' => sender_id, 'device_id' => device_id, 'since' => since, 'before_id' => before_id, 'limit' => limit })
+    end
+
+    # One transfer message with its text (while kept), each step and the candidate orders. GET /api/v1/hadir/messaging/transfer_messages/{id}
+    def get_transfer_message(id)
+      @client.request('GET', "/messaging/transfer_messages/#{URI.encode_www_form_component(id.to_s)}", nil, nil)
+    end
+
+    # The senders of transfer messages and their trust, newest first. GET /api/v1/hadir/messaging/transfer_senders
+    def list_transfer_senders()
+      @client.request('GET', "/messaging/transfer_senders", nil, nil)
+    end
+
+    # The phones that forward transfer messages and their trust, newest first. GET /api/v1/hadir/messaging/transfer_devices
+    def list_transfer_devices()
+      @client.request('GET', "/messaging/transfer_devices", nil, nil)
     end
   end
 end

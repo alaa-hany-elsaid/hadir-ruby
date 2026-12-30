@@ -12,8 +12,8 @@ module Hadirchat
     end
 
     # Check the key, the store and the clock. POST /api/v1/hadir/commerce/ping
-    def commerce_ping(idempotency_key: nil)
-      @client.request('POST', "/commerce/ping", nil, nil, idempotency_key)
+    def commerce_ping(body, idempotency_key: nil)
+      @client.request('POST', "/commerce/ping", body, nil, idempotency_key)
     end
 
     # The unified statuses and the store's codes mapped to each. GET /api/v1/hadir/commerce/statuses

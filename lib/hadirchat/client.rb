@@ -13,7 +13,8 @@ module Hadirchat
   # Idempotency-Key and is retried on network errors, 409, 429 and 5xx, signed
   # again each time with the SAME key, so a retry never runs twice.
   class Client
-    attr_reader :commerce, :messaging
+    # accounting: invoices, balances and payments from the connected accounting systems; writes work for Odoo and ERPNext only.
+    attr_reader :commerce, :messaging, :accounting
 
     NETWORK_ERRORS = [IOError, SystemCallError, Timeout::Error, OpenSSL::SSL::SSLError, SocketError].freeze
 
@@ -29,6 +30,7 @@ module Hadirchat
       @clock = clock
       @commerce = Commerce.new(self)
       @messaging = Messaging.new(self)
+      @accounting = Accounting.new(self)
     end
 
     # One signed call. path is relative to /api/v1/hadir, e.g. "/commerce/orders/A-1001".
