@@ -41,7 +41,7 @@ module Hadirchat
       @client.request('GET', "/commerce/carts/#{URI.encode_www_form_component(id.to_s)}", nil, nil)
     end
 
-    # An abandoned cart, with the customer's consent to a reminder. PUT /api/v1/hadir/commerce/carts/{id}
+    # An abandoned cart. PUT /api/v1/hadir/commerce/carts/{id}
     def put_cart(id, body, idempotency_key: nil)
       @client.request('PUT', "/commerce/carts/#{URI.encode_www_form_component(id.to_s)}", body, nil, idempotency_key)
     end
