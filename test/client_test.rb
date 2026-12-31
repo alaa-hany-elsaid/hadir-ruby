@@ -105,4 +105,20 @@ class ClientTest < Minitest::Test
     assert_equal 'order.cod_confirmed', Hadirchat::Webhook.construct_event(body, ts, sig, 'cb')['event']
     assert_raises(Hadirchat::Error) { Hadirchat::Webhook.construct_event(body, ts, 'sha256=00', 'cb') }
   end
+  # 0.2.0: an automation key («مفتاح الأتمتة») is bearer only — no secret, no signature headers.
+  def test_automation_key_sends_the_bearer_alone
+    t = FakeTransport.new([[201, {}, '{"message":{"id":1}}']])
+    Hadirchat::Client.new('hdr_test_auto', transport: t).messaging.send_message({ conversation_id: 7, text: 'hi' })
+    h = t.calls[0][2]
+    assert_equal 'Bearer hdr_test_auto', h['Authorization']
+    refute h.key?('X-Hadir-Signature')
+    refute h.key?('X-Hadir-Timestamp')
+    assert h.key?('Idempotency-Key')
+  end
+
+  def test_signed_key_still_signs
+    t = FakeTransport.new([[200, {}, '{"ok":true}']])
+    Hadirchat::Client.new('hdr_test_key', 'test-secret', transport: t).messaging.messaging_ping
+    assert_match(/\Asha256=[0-9a-f]{64}\z/, t.calls[0][2]['X-Hadir-Signature'])
+  end
 end
