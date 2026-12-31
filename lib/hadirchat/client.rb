@@ -6,7 +6,7 @@ require 'securerandom'
 require 'uri'
 
 module Hadirchat
-  VERSION = '0.1.1'
+  VERSION = '0.2.0'
   BASE_URL = 'https://app.hadir.chat'
 
   # The Hadir API v1 client. Every call is signed; every write carries an
@@ -19,9 +19,10 @@ module Hadirchat
     NETWORK_ERRORS = [IOError, SystemCallError, Timeout::Error, OpenSSL::SSL::SSLError, SocketError].freeze
 
     # transport: ->(method, url, headers, body) { [status, headers, body] }
-    def initialize(key, secret, base_url: BASE_URL, max_retries: 3, timeout: 30, transport: nil, sleep: ->(s) { Kernel.sleep(s) }, clock: -> { Time.now.to_i })
+    def initialize(key, secret = nil, base_url: BASE_URL, max_retries: 3, timeout: 30, transport: nil, sleep: ->(s) { Kernel.sleep(s) }, clock: -> { Time.now.to_i })
       @key = key
-      @secret = secret
+      # An automation key («مفتاح الأتمتة») is bearer only: no secret, nothing signed.
+      @secret = secret.nil? || secret.to_s.empty? ? nil : secret
       @base_url = base_url.chomp('/')
       @max_retries = max_retries
       @timeout = timeout
@@ -33,7 +34,7 @@ module Hadirchat
       @accounting = Accounting.new(self)
     end
 
-    # One signed call. path is relative to /api/v1/hadir, e.g. "/commerce/orders/A-1001".
+    # One call (signed when the client has a secret). path is relative to /api/v1/hadir, e.g. "/commerce/orders/A-1001".
     def request(method, path, body = nil, query = nil, idempotency_key = nil)
       method = method.to_s.upcase
       q = (query || {}).compact
@@ -48,9 +49,12 @@ module Hadirchat
         ts = @clock.call.to_s
         headers = {
           'Authorization' => "Bearer #{@key}", 'Content-Type' => 'application/json', 'Accept' => 'application/json',
-          'User-Agent' => "hadir-ruby/#{VERSION}", 'X-Hadir-Timestamp' => ts,
-          'X-Hadir-Signature' => Signer.request(@secret, ts, method, full, raw)
+          'User-Agent' => "hadir-ruby/#{VERSION}"
         }
+        if @secret
+          headers['X-Hadir-Timestamp'] = ts
+          headers['X-Hadir-Signature'] = Signer.request(@secret, ts, method, full, raw)
+        end
         headers['Idempotency-Key'] = key if key
         begin
           status, res_headers, res_body = @transport.call(method, "#{@base_url}#{full}", headers, raw.empty? ? nil : raw)
